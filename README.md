@@ -8,6 +8,11 @@ Fair warning up front: it's a synth rendering. It won't sound like Gardiner. But
 
 ---
 
+https://github.com/user-attachments/assets/e15d3299-bfc9-43ed-85e4-2f6cb395a374
+
+
+---
+
 ## Installation
 
 ```bash
@@ -34,7 +39,7 @@ The program doesn't magically know the music. You have to give it a score file. 
 If you can, use `.mxl` / MusicXML over MIDI. MusicXML keeps stuff like part names, lyrics, slurs, trills and fermatas, and the program uses all of that. With MIDI it has to guess a lot more.
 
 
-**The [CPDL](https://cpdl.org/wiki/index.php/Johannespassion,_BWV_245_(Johann_Sebastian_Bach)) one is choir only.** The `.mxl` on CPDL (`Ws-bwv-jp01.mxl`) has just soprano, alto, tenor and bass, with no orchestra at all. That means no 18-bar intro, no swirling violins, no oboe/flute dissonances, no throbbing bass. The program notices this and tells you. It then does the next best thing: the orchestra plays the choir's lines (violins and winds on top, violas in the middle, cellos/bass/bassoon/organ on the bottom), which is actually how Bach's instruments often doubled the choir anyway. It sounds fine, but it's not *the* piece. If you want the real thing, you can search it on the internet (demo uses [this](https://tobis-notenarchiv.de/wp/en/bach-archive/vocal-works/passions/st-john-passion/).
+**The [CPDL](https://cpdl.org/wiki/index.php/Johannespassion,_BWV_245_(Johann_Sebastian_Bach)) one is choir only.** The `.mxl` on CPDL (`Ws-bwv-jp01.mxl`) has just soprano, alto, tenor and bass, with no orchestra at all. That means no 18-bar intro, no swirling violins, no oboe/flute dissonances, no throbbing bass. The program notices this and tells you. It then does the next best thing: the orchestra plays the choir's lines (violins and winds on top, violas in the middle, cellos/bass/bassoon/organ on the bottom), which is actually how Bach's instruments often doubled the choir anyway. It sounds fine, but it's not *the* piece. If you want the real thing, you can search it on the internet (demo uses [this](https://tobis-notenarchiv.de/wp/en/bach-archive/vocal-works/passions/st-john-passion/)).
 
 ---
 
@@ -118,7 +123,7 @@ If you want it to *sound* different, `instruments.py` is where you swap instrume
 
 ---
 
-## The algorithm bits, explained like a human
+## Working
 
 ### Which part is which
 
@@ -184,20 +189,10 @@ Then it cleans up the very low rumble, makes it as loud as it can without clippi
 
 ---
 
-## When stuff goes wrong
-
-- **"SoundFont not found"**: the path's wrong or you haven't downloaded one. Pass the full path, like `--soundfont ~/Downloads/MuseScore_General.sf3`.
-- **It only lists S/A/T/B and warns about choir-only**: yeah, your file has no orchestra in it. See the score section above.
-- **A part's on the wrong instrument**: run `--list-parts`, then fix it with `--assign`.
-- **The middle section repeats twice, or the start doesn't come back**: play with `--da-capo` and `--fine-measure`.
-- **"SoundFont has no GM preset"**: your SoundFont isn't a General MIDI one. Use MuseScore_General, FluidR3_GM or GeneralUser GS.
-- **Can't import fluidsynth**: you need the actual FluidSynth program installed too, not just the Python package (`brew install fluid-synth`).
-- **No MP3**: install ffmpeg.
-
 ## Things it doesn't do (yet?)
 
 - Accidentals earlier in the same bar aren't considered when it works out trill notes. It only uses the key signature, so now and then a trill might use the wrong neighbour.
 - The organ/harpsichord only plays the bass line. It doesn't improvise chords from the figured bass like a real continuo player would.
 - It's only as good as your SoundFont. A better one makes a big difference.
 
-Have fun with it.
+
