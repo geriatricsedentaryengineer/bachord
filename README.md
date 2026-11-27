@@ -32,7 +32,7 @@ python bachord.py your_score.mxl --soundfont MuseScore_General.sf3 --mp3
 
 ---
 
-## About the score file (read this, it matters)
+## About the score file 
 
 The program doesn't magically know the music. You have to give it a score file. It takes `.mxl`, `.musicxml` or `.mid`.
 
@@ -93,15 +93,7 @@ Everything else is in `python bachord.py --help`.
 
 ---
 
-## How it works 
-
-1. **Read the score.** It pulls out every note and also the things around it: slurs, trills, grace notes, fermatas, dynamics, repeat marks.
-2. **Figure out who's who.** "Flauto traverso I" -> flute, "Violino II" -> second violins, a part with lyrics -> a choir voice, and so on.
-3. **Make it sound played, not typed.** It decides how loud each note is, how long it's actually held, where the tempo stretches, and so on.
-4. **Synthesize it** with FluidSynth.
-5. **Polish it.** Reverb, level it out, trim the silence, save it.
-
-## Filer
+## File
 
 ```
 bachord.py           just calls bachord/cli.py
@@ -123,76 +115,8 @@ If you want it to *sound* different, `instruments.py` is where you swap instrume
 
 ---
 
-## Working
-
-### Which part is which
-
-It checks things in this order:
-
-1. Did you tell it? (`--assign`)
-2. Does the part have lyrics? Then it's a singer. It looks at the name for soprano/alto/tenor/bass.
-3. Does the name look like an instrument? "Oboe", "Violino", "Continuo", "Viola" and so on, in a few languages.
-4. If it's a MIDI file, it uses the instrument number.
-5. Still no idea? It guesses from how high or low the part sits.
-
-When the singers have no names (like the CPDL file, where every part is called "MusicXML Part"), it sorts them by average pitch: highest is soprano, lowest is bass. If the score has both a cello part and a continuo part playing exactly the same notes, it drops the duplicate so the bass doesn't get twice as loud.
-
-### Ornaments
-
-Bach's trills start on the note *above*, not on the written note, so that's what it does. It wiggles fast between the upper note and the main note for about three quarters of the note, then settles on the main note.
-
-Grace notes land *on* the beat and steal time from the note after them. A single one takes about half of that note, the baroque appoggiatura way. A quick group of them just gets squeezed in.
-
-Mordents are a quick main–neighbour–main flick.
-
-### How loud each note is
-
-Every note gets a loudness from a few things multiplied together:
-
-- **The dynamic marking**, if there is one (p, f, etc.), plus crescendo/diminuendo hairpins. Otherwise it's mezzo-forte.
-- **Where it falls in the bar.** The downbeat is a little stronger, offbeats a little lighter. This is a big part of why it doesn't sound robotic.
-- **How high it is.** Higher notes in a line get a tiny bit more weight, so phrases have some shape.
-- **Accents** get a small bump.
-
-The actual numbers: downbeat ×1.07, other beats ×1.0, the last beat ×0.98, half-beats ×0.96, smaller stuff ×0.93. Pitch shaping is at most ±6%.
-
-The balance *between* instruments (oboes vs violins vs bass) is done separately, with each channel's volume, so loudness and tone don't get tangled up.
-
-### How long each note is held
-
-Baroque playing is generally a bit detached, not one long smear. So notes are shortened a bit depending on who's playing: strings a little, winds less, and the continuo quite clearly. That's what gives the bass line its pulse. Slurred notes are played connected (and overlap very slightly), and staccato notes are cut to half. The gap is capped, so long notes don't get chopped weirdly.
-
-### Tempo, slowing down, fermatas
-
-The program counts in beats while reading, then converts beats into seconds at the end, and that conversion is where all the tempo stuff happens:
-
-- It slows down over the last two bars (how much is up to `--final-rit`).
-- It eases off a bit just before each fermata, then picks back up.
-- Fermatas actually hold. Every part waits together, then carries on.
-- If there's a da capo, it breathes a little before going back to the start.
-
-### Little swells on long notes
-
-Wind players (and singers) don't play a long note at one flat volume; it swells a bit and relaxes. So for long notes on wind and choir-line instruments, the expression controller rises toward the middle of the note and comes back down. It only does this when the note is alone on its channel, so it doesn't mess up anything else.
-
-### Not too perfect
-
-Every note gets nudged in time by a few milliseconds (random, but seeded). Chords and doubled instruments all move together, so it feels human without sounding sloppy.
-
-### Making the actual sound
-
-Normally MIDI gives you 16 channels, which isn't enough here, because every instrument has a couple of layers (like a solo violin sound plus a section sound). FluidSynth can do way more than 16, so every layer gets its own channel with its own volume and position in the stereo field. Violins I sit on the left and violins II on the right, like an old-style orchestra. If anything clips, it just re-renders a bit quieter.
-
-FluidSynth's built-in reverb is turned off, because I make my own: basically a burst of noise that dies away over about 2.3 seconds and gets a bit darker as it fades (like sound in a stone church). The music is run through that. The bass is kept out of the reverb so it doesn't turn to mud.
-
-Then it cleans up the very low rumble, makes it as loud as it can without clipping, cuts off the silence at the start and end, fades out, and saves.
-
----
-
 ## Things it doesn't do (yet?)
 
 - Accidentals earlier in the same bar aren't considered when it works out trill notes. It only uses the key signature, so now and then a trill might use the wrong neighbour.
 - The organ/harpsichord only plays the bass line. It doesn't improvise chords from the figured bass like a real continuo player would.
 - It's only as good as your SoundFont. A better one makes a big difference.
-
-
