@@ -91,26 +91,6 @@ The piece is in da capo form (A, B, then A again). If the file only says "Da cap
 
 Everything else is in `python bachord.py --help`.
 
----
-
-## File
-
-```
-bachord.py           just calls bachord/cli.py
-bachord/
-  cli.py             all the command-line options, and runs the steps in order
-  load_musicxml.py   reads .mxl/.musicxml (ornaments, slurs, da capo... all here)
-  load_midi.py       reads .mid files
-  classify.py        works out which part is which instrument
-  instruments.py     the actual orchestra: which GM sound, how loud, where it's panned
-  performance.py     the "make it musical" bits: dynamics, tempo, articulation
-  synth.py           finds your SoundFont and drives FluidSynth
-  audio.py           reverb, mastering, writing the WAV
-  export.py          MIDI + MP3 export
-  model.py           the basic data types (a note, a part, the whole song)
-  common.py          random seed and a print helper
-```
-
 If you want it to *sound* different, `instruments.py` is where you swap instruments and fix balance. If you want it to *feel* different, go to `performance.py`.
 
 ---
