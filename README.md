@@ -1,8 +1,6 @@
 # Bachord
 
-*Herr, unser Herrscher — but no singers.*
-
-Bachord is a little project where I try to make an instrumental orchestral version of the opening chorus of Bach's St John Passion ("Herr, unser Herrscher") using nothing but Python and a SoundFont.
+A project where I tried to make an instrumental orchestral version of the opening chorus of Bach's Herr, unser Herrscher using nothing but Python and a SoundFont.
 
 No vocals. The orchestra plays what Bach wrote for it, and the choir parts get handed to instruments (brass by default, or the orchestra doubles them if that's all the file has). Then it all goes through FluidSynth, gets some church-ish reverb, and you end up with a WAV/MP3 you can actually listen to.
 
@@ -10,46 +8,33 @@ Fair warning up front: it's a synth rendering. It won't sound like Gardiner. But
 
 ---
 
-## Just let me run it
-
-Install stuff:
+## Installation
 
 ```bash
 pip install music21 pretty_midi pyfluidsynth numpy scipy soundfile
 brew install fluid-synth ffmpeg      # on Linux: sudo apt install fluidsynth ffmpeg
 ```
 
-Grab a SoundFont (I use MuseScore's, it's free and sounds decent):
+Grab a SoundFont (i use MuseScore's, it's free and sounds decent):
 
 ```bash
 curl -LO https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf3
-```
 
-First, check what it thinks each part is:
+python bachord.py your_score.mxl --list-parts # check what it thinks each part is
 
-```bash
-python bachord.py your_score.mxl --list-parts
-```
-
-If that looks sane, render it:
-
-```bash
 python bachord.py your_score.mxl --soundfont MuseScore_General.sf3 --mp3
 ```
-
-You'll get `herr_unser_herrscher.wav`, `.mid` and `.mp3` in the folder you ran it from.
 
 ---
 
 ## About the score file (read this, it matters)
 
-The program doesn't magically know the music. You have to give it a score file. It takes `.mxl`, `.musicxml` or `.mid`. PDFs and Capella `.cap` files won't work.
+The program doesn't magically know the music. You have to give it a score file. It takes `.mxl`, `.musicxml` or `.mid`.
 
 If you can, use `.mxl` / MusicXML over MIDI. MusicXML keeps stuff like part names, lyrics, slurs, trills and fermatas, and the program uses all of that. With MIDI it has to guess a lot more.
 
-**The CPDL one is choir only.** I found this out the hard way. The `.mxl` on CPDL (`Ws-bwv-jp01.mxl`) has just soprano, alto, tenor and bass, with no orchestra at all. That means no 18-bar intro, no swirling violins, no oboe/flute dissonances, no throbbing bass. The program notices this and tells you. It then does the next best thing: the orchestra plays the choir's lines (violins and winds on top, violas in the middle, cellos/bass/bassoon/organ on the bottom), which is actually how Bach's instruments often doubled the choir anyway.
 
-It sounds fine, but it's not *the* piece. If you want the real thing, you need a full-score file. Look on MuseScore.com for someone's full score of "Herr unser Herrscher" and export it as MusicXML. Or there are sequenced MIDIs of Bach's vocal works floating around (kunstderfuge.com, for example).
+**The [CPDL](https://cpdl.org/wiki/index.php/Johannespassion,_BWV_245_(Johann_Sebastian_Bach)) one is choir only.** The `.mxl` on CPDL (`Ws-bwv-jp01.mxl`) has just soprano, alto, tenor and bass, with no orchestra at all. That means no 18-bar intro, no swirling violins, no oboe/flute dissonances, no throbbing bass. The program notices this and tells you. It then does the next best thing: the orchestra plays the choir's lines (violins and winds on top, violas in the middle, cellos/bass/bassoon/organ on the bottom), which is actually how Bach's instruments often doubled the choir anyway. It sounds fine, but it's not *the* piece. If you want the real thing, you can search it on the internet.
 
 ---
 
@@ -103,20 +88,18 @@ Everything else is in `python bachord.py --help`.
 
 ---
 
-## How it works (the short version)
-
-It goes in five steps:
+## How it works 
 
 1. **Read the score.** It pulls out every note and also the things around it: slurs, trills, grace notes, fermatas, dynamics, repeat marks.
-2. **Figure out who's who.** "Flauto traverso I" → flute, "Violino II" → second violins, a part with lyrics → a choir voice, and so on.
+2. **Figure out who's who.** "Flauto traverso I" -> flute, "Violino II" -> second violins, a part with lyrics -> a choir voice, and so on.
 3. **Make it sound played, not typed.** It decides how loud each note is, how long it's actually held, where the tempo stretches, and so on.
 4. **Synthesize it** with FluidSynth.
 5. **Polish it.** Reverb, level it out, trim the silence, save it.
 
-## Where things live in the code
+## Filer
 
 ```
-bachord.py   ← the thing you run, it just calls bachord/cli.py
+bachord.py           just calls bachord/cli.py
 bachord/
   cli.py             all the command-line options, and runs the steps in order
   load_musicxml.py   reads .mxl/.musicxml (ornaments, slurs, da capo... all here)
@@ -198,12 +181,6 @@ Normally MIDI gives you 16 channels, which isn't enough here, because every inst
 FluidSynth's built-in reverb is turned off, because I make my own: basically a burst of noise that dies away over about 2.3 seconds and gets a bit darker as it fades (like sound in a stone church). The music is run through that. The bass is kept out of the reverb so it doesn't turn to mud.
 
 Then it cleans up the very low rumble, makes it as loud as it can without clipping, cuts off the silence at the start and end, fades out, and saves.
-
----
-
-## Will I get the same file every time?
-
-Yes, if you use the same score, the same options and the same SoundFont. All the "random" stuff (timing nudges, the reverb noise) uses a fixed seed, and FluidSynth runs on a single thread.
 
 ---
 
