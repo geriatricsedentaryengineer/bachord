@@ -90,4 +90,8 @@ def build_roles(voice_preset, keyboard):
         roles["bass"] = list(roles["continuo"])
     else:
         roles.update(VOICE_PRESETS[voice_preset])
+        if voice_preset == "piano":
+        # Piano reduction: every part, orchestral and choral, is played by an acoustic grand (GM program 0)
+        for r in roles:
+            roles[r] = [Layer(f"Piano ({r})", 0, 0.90, 100, 64)]
     return roles
