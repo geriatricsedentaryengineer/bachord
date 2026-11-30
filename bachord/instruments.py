@@ -45,6 +45,7 @@ VOICE_PRESETS = {
         "tenor": [_v("Organ (T)", 19, 0.90, 70, 68)],
         "bass": [_v("Organ (B)", 19, 0.90, 72, 74)],
     },
+    "piano": {r: [Layer("Piano", 0, 0.90, 100, 64)] for r in ("soprano", "alto", "tenor", "bass")},
 }
 
 # Base note-length factor per role (baroque detached playing; continuo quavers clearly separated)
