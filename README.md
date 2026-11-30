@@ -61,6 +61,7 @@ These are the ones I actually use:
 --voices strings
 --voices organ
 --voices colla-parte # orchestra doubles the voices (auto-picked for choir-only files)
+--voices piano
 
 # organ or harpsichord in the continuo (or neither)
 --continuo-keyboard harpsichord
