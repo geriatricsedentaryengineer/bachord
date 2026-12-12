@@ -9,6 +9,7 @@ Fair warning up front: it's a synth rendering. It won't sound like Gardiner. But
 
 You can also open sheet music in your browser, see it as clean pages, and hear it played back in real time. Edit notes, loop passages, slow down, transpose. Everything runs on the client. 
 
+Link: https://geriatricsedentaryengineer.github.io/bachord/
 
 ---
 
