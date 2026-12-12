@@ -6,6 +6,10 @@ No vocals. The orchestra plays what Bach wrote for it, and the choir parts get h
 
 Fair warning up front: it's a synth rendering. It won't sound like Gardiner. But it sounds a lot better than just dumping a MIDI file into a player, because it tries to *play* the music a bit like a baroque band would.
 
+
+You can also open sheet music in your browser, see it as clean pages, and hear it played back in real time. Edit notes, loop passages, slow down, transpose. Everything runs on the client. 
+
+
 ---
 
 https://github.com/user-attachments/assets/e15d3299-bfc9-43ed-85e4-2f6cb395a374
@@ -95,6 +99,21 @@ Everything else is in `python bachord.py --help`.
 
 If you want it to *sound* different, `instruments.py` is where you swap instruments and fix balance. If you want it to *feel* different, go to `performance.py`.
 
+--- 
+
+## Rebuilding the samples (optional)
+
+```bash
+mkdir -p /tmp/inst && cd /tmp/inst
+for i in piano cello violin harp contrabass guitar-nylon guitar-acoustic bass-electric flute guitar-electric \
+         trumpet xylophone clarinet french-horn organ trombone saxophone harmonium tuba bassoon; do
+  npm pack tonejs-instrument-$i-mp3 && mkdir -p raw/$i && tar xzf tonejs-instrument-$i-mp3-*.tgz -C raw/$i --strip-components=1 --wildcards '*.mp3'
+done
+python3 /path/to/bachordview/tools/build_samples.py /tmp/inst/raw /path/to/bachordview/samples
+```
+
+Requires `ffmpeg` with `libmp3lame`.
+
 ---
 
 ## Things it doesn't do (yet?)
@@ -102,3 +121,23 @@ If you want it to *sound* different, `instruments.py` is where you swap instrume
 - Accidentals earlier in the same bar aren't considered when it works out trill notes. It only uses the key signature, so now and then a trill might use the wrong neighbour.
 - The organ/harpsichord only plays the bass line. It doesn't improvise chords from the figured bass like a real continuo player would.
 - It's only as good as your SoundFont. A better one makes a big difference.
+
+--- 
+
+## Known limitations
+
+- PDF / photo recognition is basic: it reads noteheads, stems, beams, dots and chords, but not rests,
+  accidentals, tuplets or key changes (you choose the key and time signature). Expect to fix some notes.
+- Singing voices are synthesized (vowels, not words).
+- Repeats and D.C./D.S. jumps are played straight through, not expanded.
+
+--- 
+
+## Credits & licenses
+
+- [OpenSheetMusicDisplay](https://github.com/opensheetmusicdisplay/opensheetmusicdisplay) — BSD-3-Clause
+- [pdf.js](https://github.com/mozilla/pdf.js) — Apache-2.0
+- [JSZip](https://github.com/Stuk/jszip) — MIT
+- Instrument samples: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by
+  Nicholaus Brosowsky — CC BY 3.0 (see `samples/CREDITS.md`)
+- Demo: *Ode to Joy*, Ludwig van Beethoven / Friedrich Schiller — public domain
