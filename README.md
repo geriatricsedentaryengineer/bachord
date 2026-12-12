@@ -129,7 +129,7 @@ Requires `ffmpeg` with `libmp3lame`.
 
 - PDF / photo recognition is basic: it reads noteheads, stems, beams, dots and chords, but not rests,
   accidentals, tuplets or key changes (you choose the key and time signature). Expect to fix some notes.
-- Singing voices are synthesized (vowels, not words).
+- Singing voices are synthesized (vowels, not words) and are not good. Need much improvement.
 - Repeats and D.C./D.S. jumps are played straight through, not expanded.
 
 --- 
