@@ -1,0 +1,11 @@
+{
+  "name": "bachordview",
+  "short_name": "bachordview",
+  "description": "Open sheet music and hear it played in your browser — recorded instruments, singing voices, editing, looping and more.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f2ee",
+  "theme_color": "#f3f2ee",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
